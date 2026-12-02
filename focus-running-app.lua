@@ -8,21 +8,31 @@
 -- window forward. Omarchy turns that off for Telegram, so that a new message
 -- does not pull you away from your work; Hyprland then only marks the window
 -- as wanting attention. This script honors that mark for a few seconds after
--- the app list closes, when it is the answer to what you just picked.
+-- the app list or the menu closes, when it is the answer to what you just picked.
 
 local M = {}
 
--- Layer name of Omarchy's app list (see `hyprctl layers` while it is open).
-M.launcher_namespace = "omarchy-dock-apps"
+-- Layer names of the places an app is picked from: the app list and the
+-- Omarchy menu (see `hyprctl layers` while one is open).
+M.launcher_namespaces = { "omarchy-dock-apps", "omarchy-menu" }
 
--- How long after the app list closes a window may still take focus.
+-- How long after one of them closes a window may still take focus.
 M.window_ms = 3000
 
 local armed = false
 local generation = 0 -- tells a timer whether it is still the current one
 
+local function is_launcher(namespace)
+  for _, name in ipairs(M.launcher_namespaces) do
+    if name == namespace then
+      return true
+    end
+  end
+  return false
+end
+
 hl.on("layer.closed", function(layer)
-  if not layer or layer.namespace ~= M.launcher_namespace then
+  if not layer or not is_launcher(layer.namespace) then
     return
   end
   armed = true
